@@ -604,12 +604,38 @@
                 <div class="discussion-panel-header">
                     <div>
                         <span class="discussion-kicker"><span class="discussion-live-dot" aria-hidden="true"></span> ROAMWISE COMMUNITY</span>
-                        <p class="discussion-guideline">Baca diskusi tanpa akun. Untuk ikut komentar, masuk dengan akun GitHub.</p>
+                        <p class="discussion-guideline">Ngobrol santai soal draft, rotasi, build, dan momen seru di Land of Dawn.</p>
                     </div>
-                    <span class="discussion-topic">MLBB · ROAMER</span>
+                    <span class="discussion-topic" id="discussion-count">MEMUAT DISKUSI</span>
                 </div>
-                <div class="discussion-widget giscus" id="discussion-widget" aria-label="Komentar komunitas Roamwise">
-                    <p class="discussion-status" id="discussion-status" role="status" aria-live="polite">Memuat ruang diskusi…</p>
+                <div class="discussion-widget" id="discussion-widget" aria-label="Komentar komunitas Roamwise">
+                    <form class="discussion-composer" id="discussion-form">
+                        <div class="composer-heading">
+                            <span class="composer-overline">GILIRAN KAMU</span>
+                            <h3>Punya cerita roam?</h3>
+                            <p>Tinggalkan tips kecil yang bisa jadi game changer buat roamer lain.</p>
+                        </div>
+                        <label class="discussion-label" for="discussion-name">Nama panggilan</label>
+                        <input class="discussion-input" id="discussion-name" name="name" type="text" maxlength="24" placeholder="Contoh: si penjaga semak" autocomplete="nickname" required>
+                        <label class="discussion-label" for="discussion-message">Pesanmu</label>
+                        <textarea class="discussion-input discussion-textarea" id="discussion-message" name="message" rows="4" maxlength="400" placeholder="Tulis tips, pertanyaan, atau cerita match kamu…" required></textarea>
+                        <div class="composer-footer">
+                            <span class="character-count" id="discussion-character-count">0 / 400</span>
+                            <button class="button button-primary discussion-submit" type="submit" id="discussion-submit">Kirim obrolan <span aria-hidden="true">↗</span></button>
+                        </div>
+                        <p class="composer-note">Nama panggilan dan pesanmu akan terlihat oleh semua pengunjung.</p>
+                    </form>
+                    <div class="discussion-feed-wrap">
+                        <div class="discussion-feed-heading">
+                            <div>
+                                <span class="composer-overline">DARI MEDAN PERTEMPURAN</span>
+                                <h3>Obrolan roamer</h3>
+                            </div>
+                            <span class="feed-refresh" aria-hidden="true">● LIVE</span>
+                        </div>
+                        <p class="discussion-status" id="discussion-status" role="status" aria-live="polite">Memuat obrolan komunitas…</p>
+                        <div class="discussion-feed" id="discussion-list" aria-live="polite" aria-label="Daftar obrolan komunitas"></div>
+                    </div>
                 </div>
             </div>
         </section>

@@ -1022,6 +1022,13 @@ const musicVolumeIcon = document.querySelector("#music-volume-icon");
 const musicVisualizer = document.querySelector("#music-visualizer");
 const discussionWidget = document.querySelector("#discussion-widget");
 const discussionStatus = document.querySelector("#discussion-status");
+const discussionForm = document.querySelector("#discussion-form");
+const discussionNameInput = document.querySelector("#discussion-name");
+const discussionMessageInput = document.querySelector("#discussion-message");
+const discussionCharacterCount = document.querySelector("#discussion-character-count");
+const discussionSubmit = document.querySelector("#discussion-submit");
+const discussionList = document.querySelector("#discussion-list");
+const discussionCount = document.querySelector("#discussion-count");
 
 // State
 let activeSubrole = "all";
@@ -1760,57 +1767,125 @@ if (siteMusic && musicPlayBtn && musicVisualizer) {
     updateMusicUI();
 }
 
-// Shared community comments are stored in the repository's GitHub Discussions.
-if (discussionWidget && discussionStatus) {
+// Discussion messages are loaded and saved through the site's own backend.
+if (discussionWidget && discussionStatus && discussionList) {
+    const formatDiscussionDate = (value) => {
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return "Baru saja";
+        return new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(date);
+    };
+
+    const renderCommunityMessages = (messages, total) => {
+        discussionList.replaceChildren();
+        if (discussionCount) discussionCount.textContent = `${total} OBROLAN`;
+
+        if (!messages.length) {
+            const emptyState = document.createElement("div");
+            emptyState.className = "discussion-empty";
+            const icon = document.createElement("span");
+            icon.className = "empty-map-mark";
+            icon.setAttribute("aria-hidden", "true");
+            icon.textContent = "✳";
+            const title = document.createElement("strong");
+            title.textContent = "Belum ada obrolan di sini.";
+            const copy = document.createElement("p");
+            copy.textContent = "Jadi roamer pertama yang berbagi cerita!";
+            emptyState.append(icon, title, copy);
+            discussionList.append(emptyState);
+            return;
+        }
+
+        messages.forEach((message) => {
+            const card = document.createElement("article");
+            card.className = "discussion-message";
+            const avatar = document.createElement("span");
+            avatar.className = "discussion-avatar";
+            avatar.setAttribute("aria-hidden", "true");
+            avatar.textContent = Array.from(message.author || "R")[0]?.toUpperCase() || "R";
+            const body = document.createElement("div");
+            body.className = "discussion-message-body";
+            const meta = document.createElement("div");
+            meta.className = "discussion-message-meta";
+            const author = document.createElement("strong");
+            author.textContent = message.author || "Roamer";
+            const date = document.createElement("time");
+            date.dateTime = message.createdAt;
+            date.textContent = formatDiscussionDate(message.createdAt);
+            const copy = document.createElement("p");
+            copy.textContent = message.message;
+            meta.append(author, date);
+            body.append(meta, copy);
+            card.append(avatar, body);
+            discussionList.append(card);
+        });
+    };
+
+    const setDiscussionStatus = (message, tone = "info") => {
+        discussionStatus.textContent = message;
+        discussionStatus.dataset.tone = tone;
+        discussionStatus.hidden = !message;
+    };
+
     const loadCommunityDiscussion = async () => {
         try {
-            const repository = "alvinnoo07/roamnise";
-            const response = await fetch(`https://giscus.app/api/discussions/categories?repo=${encodeURIComponent(repository)}`);
-            if (response.status === 403) {
-                discussionStatus.textContent = "Giscus belum tersambung ke repo. Coba lagi setelah aplikasinya terpasang.";
-                return;
-            }
-            if (response.status === 404) {
-                discussionStatus.textContent = "Ruang diskusi belum siap. Pastikan Discussions dan kategori General sudah aktif.";
-                return;
-            }
-            if (!response.ok) throw new Error("Konfigurasi Giscus belum bisa dimuat.");
-
-            const configuration = await response.json();
-            const category = configuration.categories?.find((item) => item.name === "General");
-            if (!configuration.repositoryId || !category?.id) {
-                discussionStatus.textContent = "Ruang diskusi belum siap. Pastikan Discussions dan kategori General sudah aktif.";
-                return;
-            }
-
-            const giscusScript = document.createElement("script");
-            giscusScript.src = "https://giscus.app/client.js";
-            giscusScript.async = true;
-            giscusScript.crossOrigin = "anonymous";
-            giscusScript.dataset.repo = repository;
-            giscusScript.dataset.repoId = configuration.repositoryId;
-            giscusScript.dataset.category = category.name;
-            giscusScript.dataset.categoryId = category.id;
-            giscusScript.dataset.mapping = "pathname";
-            giscusScript.dataset.strict = "1";
-            giscusScript.dataset.reactionsEnabled = "1";
-            giscusScript.dataset.emitMetadata = "0";
-            giscusScript.dataset.inputPosition = "top";
-            giscusScript.dataset.theme = "dark_dimmed";
-            giscusScript.dataset.lang = "id";
-            giscusScript.addEventListener("load", () => {
-                discussionStatus.hidden = true;
-            }, { once: true });
-            giscusScript.addEventListener("error", () => {
-                discussionStatus.textContent = "Ruang diskusi belum tersambung. Coba lagi nanti.";
-            }, { once: true });
-            discussionWidget.appendChild(giscusScript);
+            const response = await fetch("/api/discussions", { headers: { Accept: "application/json" } });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || "Obrolan belum bisa dimuat.");
+            renderCommunityMessages(result.messages || [], result.count ?? result.messages?.length ?? 0);
+            setDiscussionStatus("");
+            return true;
         } catch (error) {
-            discussionStatus.textContent = "Ruang diskusi belum tersambung. Coba lagi nanti.";
+            if (!discussionList.childElementCount) {
+                setDiscussionStatus("Ruang diskusi belum terhubung. Jalankan situs lewat server Roamwise untuk memuat obrolan.", "error");
+            }
+            if (discussionCount && !discussionList.childElementCount) discussionCount.textContent = "MENUNGGU SERVER";
+            return false;
         }
     };
 
+    if (discussionMessageInput && discussionCharacterCount) {
+        const updateCharacterCount = () => {
+            discussionCharacterCount.textContent = `${discussionMessageInput.value.length} / 400`;
+        };
+        discussionMessageInput.addEventListener("input", updateCharacterCount);
+        updateCharacterCount();
+    }
+
+    if (discussionForm && discussionNameInput && discussionMessageInput && discussionSubmit) {
+        discussionForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            discussionSubmit.disabled = true;
+            discussionSubmit.textContent = "Mengirim…";
+            setDiscussionStatus("Pesanmu sedang dikirim…");
+
+            try {
+                const response = await fetch("/api/discussions", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", Accept: "application/json" },
+                    body: JSON.stringify({
+                        author: discussionNameInput.value,
+                        message: discussionMessageInput.value
+                    })
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || "Pesan belum bisa dikirim. Coba lagi sebentar.");
+                discussionMessageInput.value = "";
+                if (discussionCharacterCount) discussionCharacterCount.textContent = "0 / 400";
+                await loadCommunityDiscussion();
+                setDiscussionStatus("Obrolanmu sudah masuk. Makasih sudah berbagi!", "success");
+            } catch (error) {
+                setDiscussionStatus(error.message || "Pesan belum bisa dikirim. Coba lagi sebentar.", "error");
+            } finally {
+                discussionSubmit.disabled = false;
+                discussionSubmit.innerHTML = 'Kirim obrolan <span aria-hidden="true">↗</span>';
+            }
+        });
+    }
+
     loadCommunityDiscussion();
+    window.setInterval(() => {
+        if (document.visibilityState === "visible") loadCommunityDiscussion();
+    }, 30000);
 }
 
 if (backToTopBtn) {

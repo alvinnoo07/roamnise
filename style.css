@@ -2546,24 +2546,267 @@ h1, h2, h3, h4, h5, p {
 }
 
 .discussion-widget {
-    min-height: 320px;
-    padding: 22px 26px 28px;
+    display: grid;
+    grid-template-columns: minmax(270px, 0.82fr) minmax(0, 1.18fr);
+    gap: 0;
 }
 
 .discussion-status {
-    margin: 0;
-    padding: 24px;
-    border: 1px dashed var(--border-accent);
-    border-radius: 7px;
+    margin: 14px 0 0;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: rgba(16, 19, 15, 0.6);
     color: var(--muted);
-    font-size: 13px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.discussion-status[data-tone="error"] {
+    border-color: rgba(248, 113, 113, 0.32);
+    color: #ffb3a9;
+}
+
+.discussion-status[data-tone="success"] {
+    border-color: var(--border-accent);
+    color: var(--accent);
+}
+
+.discussion-composer {
+    align-self: start;
+    padding: 28px;
+    border-right: 1px solid var(--border);
+    background: radial-gradient(ellipse at 6% 4%, rgba(197, 250, 89, 0.08), transparent 45%);
+}
+
+.composer-heading {
+    margin-bottom: 24px;
+}
+
+.composer-overline {
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+}
+
+.composer-heading h3,
+.discussion-feed-heading h3 {
+    margin: 8px 0 0;
+    color: var(--text);
+    font-size: 21px;
+    letter-spacing: -0.04em;
+}
+
+.composer-heading p {
+    max-width: 320px;
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 12px;
     line-height: 1.7;
+}
+
+.discussion-label {
+    display: block;
+    margin: 16px 0 7px;
+    color: #c4c9be;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.discussion-input {
+    width: 100%;
+    min-height: 42px;
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    outline: none;
+    background: rgba(10, 13, 10, 0.65);
+    color: var(--text);
+    font-size: 12px;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.discussion-input::placeholder {
+    color: #697162;
+}
+
+.discussion-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(197, 250, 89, 0.1);
+}
+
+.discussion-textarea {
+    min-height: 116px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.composer-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.character-count {
+    color: #78816f;
+    font-family: var(--mono);
+    font-size: 10px;
+}
+
+.discussion-submit {
+    min-height: 40px;
+    padding: 10px 14px;
+    font-size: 11px;
+}
+
+.discussion-submit:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.composer-note {
+    margin: 13px 0 0;
+    color: #78816f;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.discussion-feed-wrap {
+    min-width: 0;
+    padding: 28px;
+}
+
+.discussion-feed-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.discussion-feed-heading h3 {
+    font-size: 19px;
+}
+
+.feed-refresh {
+    flex: 0 0 auto;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: #b2baaa;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+}
+
+.feed-refresh::first-letter {
+    color: var(--accent);
+}
+
+.discussion-feed {
+    display: grid;
+    gap: 10px;
+}
+
+.discussion-message {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    padding: 15px;
+    border: 1px solid rgba(232, 241, 220, 0.08);
+    border-radius: 6px;
+    background: rgba(10, 13, 10, 0.34);
+    animation: discussion-arrive 220ms ease both;
+}
+
+.discussion-avatar {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border: 1px solid var(--border-accent);
+    border-radius: 50%;
+    background: rgba(197, 250, 89, 0.08);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.discussion-message-body {
+    min-width: 0;
+}
+
+.discussion-message-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.discussion-message-meta strong {
+    overflow: hidden;
+    color: var(--text);
+    font-size: 12px;
+    text-overflow: ellipsis;
+}
+
+.discussion-message-meta time {
+    flex: 0 0 auto;
+    color: #737c6c;
+    font-size: 10px;
+}
+
+.discussion-message-body p {
+    margin: 7px 0 0;
+    color: #b7bdb1;
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.discussion-empty {
+    display: grid;
+    min-height: 220px;
+    align-content: center;
+    justify-items: center;
+    padding: 24px;
+    border: 1px dashed var(--border);
+    border-radius: 6px;
     text-align: center;
 }
 
-.giscus-frame {
-    width: 100%;
-    border: 0;
+.empty-map-mark {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    margin-bottom: 12px;
+    border: 1px solid var(--border-accent);
+    border-radius: 50%;
+    color: var(--accent);
+    box-shadow: 0 0 24px rgba(197, 250, 89, 0.1);
+}
+
+.discussion-empty strong {
+    color: var(--text);
+    font-size: 13px;
+}
+
+.discussion-empty p {
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+@keyframes discussion-arrive {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 .site-footer {
@@ -2942,8 +3185,23 @@ h1, h2, h3, h4, h5, p {
     }
 
     .discussion-widget {
-        min-height: 280px;
-        padding: 16px;
+        grid-template-columns: 1fr;
+    }
+
+    .discussion-composer {
+        padding: 22px 18px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .discussion-feed-wrap {
+        padding: 22px 18px;
+    }
+
+    .discussion-message-meta {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 3px;
     }
 
     .blessing-grid {

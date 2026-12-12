@@ -1826,10 +1826,23 @@ if (discussionWidget && discussionStatus && discussionList) {
         discussionStatus.hidden = !message;
     };
 
+    const readDiscussionResponse = async (response) => {
+        const contentType = response.headers.get("content-type") || "";
+        if (!contentType.toLowerCase().includes("application/json")) {
+            throw new Error("Ruang diskusi belum terhubung. Jalankan situs lewat server Roamwise.");
+        }
+
+        try {
+            return await response.json();
+        } catch {
+            throw new Error("Respons server ruang diskusi tidak valid. Coba lagi sebentar.");
+        }
+    };
+
     const loadCommunityDiscussion = async () => {
         try {
             const response = await fetch("/api/discussions", { headers: { Accept: "application/json" } });
-            const result = await response.json();
+            const result = await readDiscussionResponse(response);
             if (!response.ok) throw new Error(result.error || "Obrolan belum bisa dimuat.");
             renderCommunityMessages(result.messages || [], result.count ?? result.messages?.length ?? 0);
             setDiscussionStatus("");
@@ -1867,7 +1880,7 @@ if (discussionWidget && discussionStatus && discussionList) {
                         message: discussionMessageInput.value
                     })
                 });
-                const result = await response.json();
+                const result = await readDiscussionResponse(response);
                 if (!response.ok) throw new Error(result.error || "Pesan belum bisa dikirim. Coba lagi sebentar.");
                 discussionMessageInput.value = "";
                 if (discussionCharacterCount) discussionCharacterCount.textContent = "0 / 400";
